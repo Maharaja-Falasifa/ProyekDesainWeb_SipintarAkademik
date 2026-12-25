@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPAM FIT - Demo</title>
+<style>
+  :root {
+    --navy: #0b1d4a;
+    --navy-2: #1b3a7a;
+    --gold: #e0b04a;
+    --line: #e3e8f3;
+    --muted: #6c757d;
+    --ok: #20a374;
+    --bad: #dc3545;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #f1f4fb;
+    color: #212529;
+    font-size: 15px;
+  }
+
+
+  /* HEADER */
+  .spam-header {
+    background: linear-gradient(90deg, #1f4f95, #1a4180);
+    color: #fff; padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem;
+  }
+  .brand { display: flex; align-items: center; gap: .75rem; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 50%; background: #fff; color: var(--navy);
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .brand small { display: block; opacity: .75; }
+  .btn-outline {
+    color: #fff; border: 1px solid rgba(255,255,255,.4); background: transparent;
+    padding: .4rem .8rem; border-radius: 6px; font-size: .85rem; text-decoration: none; cursor: pointer;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,.12); }
+
+  /* LAYOUT */
+  main {
+    display: grid; grid-template-columns: 300px 1fr; gap: 1.25rem; padding: 1.25rem;
+  }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .card-head {
+    padding: .9rem 1.1rem; font-weight: 600; border-bottom: 1px solid var(--line);
+  }
+
+  /* DAFTAR MK */
+  .course-tab {
+    display: block; width: 100%; text-align: left; background: #fff; border: 0;
+    border-left: 4px solid transparent; padding: .8rem 1.1rem; cursor: pointer;
+    border-bottom: 1px solid var(--line); font: inherit;
+  }
+  .course-tab:hover { background: #f7f9fe; }
+  .course-tab.active { border-left-color: var(--gold); background: #fff8e6; font-weight: 600; }
+  .course-tab small { display: block; color: var(--muted); font-weight: 400; margin-top: .15rem; }
+
+  /* DETAIL */
+  .detail { padding: 1.5rem; }
+  .detail h3 { margin: 0 0 .25rem; color: var(--navy); }
+  .meta { color: var(--muted); font-size: .85rem; display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tag { border: 1px solid var(--line); border-radius: 4px; padding: .1rem .5rem; background: #f8f9fb; color: #333; }
+  .section-title {
+    font-size: .78rem; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--navy-2); font-weight: 700; margin: 1.5rem 0 .6rem;
+  }
+  .row-item {
+    display: flex; justify-content: space-between; align-items: center; padding: .55rem 0;
+    border-bottom: 1px solid var(--line); gap: .5rem;
+  }
+  .row-item small { color: var(--muted); }
+  .empty { color: var(--muted); font-size: .9rem; margin: 0; }
+
+  .task {
+    border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; margin-bottom: .6rem;
+    display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; background: #fff;
+  }
+  .task.done { border-left: 4px solid var(--ok); }
+  .task.todo { border-left: 4px solid var(--bad); }
+  .task .t-title { font-weight: 600; }
+  .task .t-due { color: var(--muted); font-size: .85rem; }
+  .task .t-file { color: var(--muted); font-size: .8rem; margin-top: .2rem; }
+  .badge {
+    display: inline-block; padding: .25rem .6rem; border-radius: 999px; font-size: .75rem; color: #fff;
+  }
+  .badge.ok { background: var(--ok); }
+  .badge.bad { background: var(--bad); }
+  .actions { display: flex; align-items: center; gap: .5rem; }
+  .btn {
+    border: 0; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font: inherit; font-size: .88rem;
+  }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-navy:hover { background: var(--navy-2); }
+  .btn-navy:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-light { background: #e9ecef; color: #222; }
+  .btn-light:hover { background: #dde1e6; }
+
+  /* MODAL */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(11,29,74,.5);
+    display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 100;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: min(100%, 460px);
+    border-top: 4px solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,.3);
+  }
+  .modal-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h4 { margin: 0; color: var(--navy); font-size: 1.05rem; }
+  .x { background: none; border: 0; font-size: 1.4rem; cursor: pointer; color: #666; line-height: 1; }
+  .modal-body { padding: 1.25rem; }
+  .modal-body p.sub { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .field { margin-bottom: 1rem; }
+  input[type=text], textarea {
+    width: 100%; border: 1px solid #ced4da; border-radius: 6px; padding: .5rem .65rem; font: inherit;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 .2rem rgba(27,58,122,.15); }
+  .help { font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+  .error { color: var(--bad); font-size: .82rem; margin-top: .3rem; display: none; }
+  .error.show { display: block; }
+  .file-info {
+    background: #f5f7fc; border: 1px dashed #c5cde0; border-radius: 8px; padding: .55rem .75rem;
+    font-size: .85rem; margin-top: .6rem; display: none;
+  }
+  .file-info.show { display: block; }
+  .progress { height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; margin-top: 1rem; display: none; }
+  .progress.show { display: block; }
+  .progress div { height: 100%; width: 0; background: var(--navy); transition: width .15s linear; }
+  .modal-foot { padding: .9rem 1.25rem; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: .5rem; }
+
+  /* TOAST */
+  .toasts { position: fixed; bottom: 1rem; right: 1rem; display: flex; flex-direction: column; gap: .5rem; z-index: 200; }
+  .toast {
+    background: var(--ok); color: #fff; padding: .7rem 1rem; border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2); max-width: 340px; font-size: .9rem;
+  }
+  .toast.warn { background: #b58105; }
+</style>
+</head>
+<body>
+
+
+<header class="spam-header">
+  <div class="brand">
+    <span class="logo">SF</span>
+    <div>
+      <strong>SPAM FIT</strong>
+      <small>Sistem Pembelajaran Daring · Fakultas Teknologi Informasi</small>
+    </div>
+  </div>
+  <a class="btn-outline" href="index.html">← Kembali ke Dashboard</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-head">Mata Kuliah Gasal 2026/2027</div>
+    <div id="courseTabs"></div>
+  </section>
+
+  <section class="card">
+    <div class="detail" id="courseDetail"></div>
+  </section>
+</main>
+
+<!-- MODAL PENGUMPULAN -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h4 id="modalTitle">Kumpulkan Tugas</h4>
+      <button class="x" type="button" id="closeX" aria-label="Tutup">×</button>
+    </div>
+    <form id="submitForm" novalidate>
+      <div class="modal-body">
+        <p class="sub" id="modalSub"></p>
+
+        <div class="field">
+          <label for="nim">NIM <span class="opt">(opsional)</span></label>
+          <input type="text" id="nim" maxlength="20" placeholder="A11.2024.00001" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="berkas">Berkas tugas <span style="color:var(--bad)">*</span></label>
+          <input type="file" id="berkas" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png">
+          <div class="help">PDF, DOC/DOCX, PPT/PPTX, ZIP, RAR, JPG, PNG. Maksimal 10 MB.</div>
+          <div class="error" id="berkasError"></div>
+          <div class="file-info" id="fileInfo"></div>
+        </div>
+
+        <div class="field">
+          <label for="catatan">Catatan <span class="opt">(opsional)</span></label>
+          <textarea id="catatan" rows="3" maxlength="500" placeholder="Contoh: Revisi dari tugas sebelumnya"></textarea>
+          <div class="help" style="text-align:right"><span id="catatanCount">0</span>/500</div>
+        </div>
+
+        <div class="progress" id="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-light" type="button" id="cancelBtn">Batal</button>
+        <button class="btn btn-navy" type="submit" id="submitBtn">Kumpulkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ==========================================================
+   DATA DEMO (tidak dari server)
+   ========================================================== */
+const courses = [
+  {
+    id: "animasi", name: "Teknologi Animasi", cls: "R3A", sks: 3, dosen: "Dosen Pengampu",
+    materi: [
+      { title: "Pengantar Animasi 2D", date: "Senin, 01 Des 2026" },
+      { title: "Prinsip 12 Animasi Disney", date: "Senin, 08 Des 2026" }
+    ],
+    tugas: [{ id: "a1", title: "Tugas 1: Bouncing Ball", due: "Senin, 15 Des 2026", status: "todo" }],
+    kuis: []
+  },
+  {
+    id: "basis", name: "Sistem Basis Data", cls: "R3A", sks: 3, dosen: "Dosen Pengampu",
+    materi: [{ title: "Normalisasi Tabel", date: "Rabu, 03 Des 2026" }],
+    tugas: [{ id: "b1", title: "Tugas 2: Desain ERD", due: "Besok, 21 Des 2026", status: "todo" }],
+    kuis: [{ id: "bk1", title: "Kuis 1: SQL Dasar", due: "Jumat, 18 Des 2026", status: "done" }]
+  },
+  {
+    id: "web", name: "Desain Web", cls: "R3A", sks: 3, dosen: "Dosen Pengampu",
+    materi: [{ title: "HTML & CSS Layout", date: "Selasa, 02 Des 2026" }],
+    tugas: [{ id: "w1", title: "Tugas 3: Landing Page", due: "Sabtu, 02 Jan 2027", status: "todo" }],
+    kuis: []
+  },
+  {
+    id: "mobile", name: "Mobile Programming", cls: "R3E", sks: 3, dosen: "Dosen Pengampu",
+    materi: [{ title: "Pengenalan Flutter", date: "Senin, 07 Des 2026" }],
+    tugas: [], kuis: []
+  }
+];
+
+const MAX_SIZE = 10 * 1024 * 1024;
+const ALLOWED_EXT = ["pdf", "doc", "docx", "ppt", "pptx", "zip", "rar", "jpg", "jpeg", "png"];
+
+let activeId = courses[0].id;
+let pendingTask = null;
+let progressTimer = null;
+let submitting = false;
+
+/* ==========================================================
+   HELPER
+   ========================================================== */
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+  return (b / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function toast(msg, warn = false) {
+  const el = document.createElement("div");
+  el.className = "toast" + (warn ? " warn" : "");
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function validateFile(file) {
+  if (!file) return "Pilih berkas terlebih dahulu.";
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (!ALLOWED_EXT.includes(ext)) return "Format berkas tidak didukung.";
+  if (file.size === 0) return "Berkas kosong.";
+  if (file.size > MAX_SIZE) return "Ukuran berkas melebihi 10 MB.";
+  return "";
+}
+
+/* ==========================================================
+   RENDER
+   ========================================================== */
+function renderTabs() {
+  $("courseTabs").innerHTML = courses.map(c => `
+    <button class="course-tab ${c.id === activeId ? "active" : ""}" data-course="${c.id}">
+      ${esc(c.name)}
+      <small>Class ${esc(c.cls)} · ${c.sks} SKS</small>
+    </button>`).join("");
+}
+
+function renderDetail() {
+  const c = courses.find(x => x.id === activeId);
+
+  const materi = c.materi.length
+    ? c.materi.map(m => `
+        <div class="row-item">
+          <span>${esc(m.title)}</span>
+          <small>${esc(m.date)}</small>
+        </div>`).join("")
+    : `<p class="empty">Belum ada materi.</p>`;
+
+  const tasks = (list, canSubmit) => list.length
+    ? list.map(t => `
+        <div class="task ${t.status}">
+          <div>
+            <div class="t-title">${esc(t.title)}</div>
+            <div class="t-due">Batas: ${esc(t.due)}</div>
+          </div>
+          <div class="actions">
+            <span class="badge ${t.status === "done" ? "ok" : "bad"}">
+              ${t.status === "done" ? "Sudah dikumpulkan" : "Belum dikumpulkan"}
+            </span>
+            ${canSubmit && t.status === "todo"
+              ? `<button class="btn btn-navy" data-submit="${esc(t.id)}">Kumpulkan</button>`
+              : ""}
+          </div>
+        </div>`).join("")
+    : `<p class="empty">Tidak ada.</p>`;
+
+  $("courseDetail").innerHTML = `
+    <h3>${esc(c.name)}</h3>
+    <div class="meta">
+      <span class="tag">Class ${esc(c.cls)}</span>
+      <span class="tag">${c.sks} SKS</span>
+      <span>${esc(c.dosen)}</span>
+    </div>
+
+    <div class="section-title">Materi</div>
+    ${materi}
+
+    <div class="section-title">Tugas</div>
+    ${tasks(c.tugas, true)}
+
+    <div class="section-title">Kuis</div>
+    ${tasks(c.kuis, false)}`;
+}
+
+function renderAll() {
+  renderTabs();
+  renderDetail();
+}
+
+/* ==========================================================
+   MODAL
+   ========================================================== */
+function openModal(task) {
+  if (submitting) return;
+  pendingTask = task;
+  $("submitForm").reset();
+  $("berkasError").classList.remove("show");
+  $("fileInfo").classList.remove("show");
+  $("catatanCount").textContent = "0";
+  $("progress").classList.remove("show");
+  $("progressBar").style.width = "0%";
+  $("modalSub").innerHTML = `Tugas: <strong>${esc(task.title)}</strong><br>Batas: ${esc(task.due)}`;
+  $("overlay").classList.add("show");
+}
+
+function closeModal() {
+  if (submitting) return;
+  $("overlay").classList.remove("show");
+  pendingTask = null;
+}
+
+function setSubmitting(state) {
+  submitting = state;
+  $("submitBtn").disabled = state;
+  $("cancelBtn").disabled = state;
+  $("berkas").disabled = state;
+  $("nim").disabled = state;
+  $("catatan").disabled = state;
+  $("submitBtn").textContent = state ? "Mengunggah..." : "Kumpulkan";
+  $("progress").classList.toggle("show", state);
+}
+
+/* ==========================================================
+   EVENT
+   ========================================================== */
+$("courseTabs").addEventListener("click", e => {
+  const btn = e.target.closest("[data-course]");
+  if (!btn) return;
+  activeId = btn.dataset.course;
+  renderAll();
+});
+
+$("courseDetail").addEventListener("click", e => {
+  const btn = e.target.closest("[data-submit]");
+  if (!btn) return;
+  const c = courses.find(x => x.id === activeId);
+  const task = c.tugas.find(t => t.id === btn.dataset.submit);
+  if (task) openModal(task);
+});
+
+$("closeX").addEventListener("click", closeModal);
+$("cancelBtn").addEventListener("click", closeModal);
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeModal(); });
+
+$("berkas").addEventListener("change", () => {
+  const file = $("berkas").files[0];
+  const err = file ? validateFile(file) : "";
+  const info = $("fileInfo");
+  if (!file) {
+    info.classList.remove("show");
+  } else {
+    info.textContent = `${file.name} (${formatBytes(file.size)})`;
+    info.classList.add("show");
+  }
+  $("berkasError").textContent = err;
+  $("berkasError").classList.toggle("show", !!err);
+});
+
+$("catatan").addEventListener("input", () => {
+  $("catatanCount").textContent = $("catatan").value.length;
+});
+
+$("submitForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!pendingTask || submitting) return;
+
+  const file = $("berkas").files[0];
+  const err = validateFile(file);
+  if (err) {
+    $("berkasError").textContent = err;
+    $("berkasError").classList.add("show");
+    return;
+  }
+
+  // Simulasi unggah saja: tidak ada permintaan jaringan
+  setSubmitting(true);
+  let pct = 0;
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    pct = Math.min(100, pct + 8 + Math.random() * 12);
+    $("progressBar").style.width = pct + "%";
+    if (pct >= 100) {
+      clearInterval(progressTimer);
+      finishDemoSubmit(file);
+    }
+  }, 120);
+});
+
+function finishDemoSubmit(file) {
+  pendingTask.status = "done";
+  pendingTask.demoFile = `${file.name} (${formatBytes(file.size)})`;
+  const title = pendingTask.title;
+  setSubmitting(false);
+  $("overlay").classList.remove("show");
+  pendingTask = null;
+  renderDetail();
+  toast(`"${title}" berhasil dikumpulkan. (Demo: berkas tidak disimpan)`);
+}
+
+/* ==========================================================
+   START
+   ========================================================== */
+renderAll();
+</script>
+</body>
+</html>

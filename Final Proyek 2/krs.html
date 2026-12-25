@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input KRS - SiPINTAR</title>
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- CSS Custom (sidebar, topbar, layer) -->
+  <link href="style.css" rel="stylesheet">
+
+  <style>
+    /* Gaya khusus halaman KRS */
+    .krs-table td, .krs-table th { vertical-align: middle; }
+    .krs-table tbody tr.is-taken { background: #f5f7fc; }
+    .sks-bar { height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+    .sks-bar div { height: 100%; background: var(--navy); width: 0; transition: width .25s ease; }
+    .sks-bar div.full { background: #dc3545; }
+    .krs-item { border: 1px solid #e3e8f3; border-left: 4px solid var(--navy-2); border-radius: 10px; background: #fff; }
+    .layer-icon { font-size: 2.4rem; margin-bottom: .5rem; }
+    .layer-icon.ok { color: #20a374; }
+    .layer-icon.warn { color: #dc3545; }
+    .layer-box.is-center { text-align: center; }
+    .layer-box .layer-actions.center { justify-content: center; }
+  </style>
+</head>
+<body class="bg-light">
+
+<!-- ============================================================
+     SIDEBAR (sama dengan dashboard)
+     ============================================================ -->
+<aside class="sidebar" id="sidebar">
+  <div class="profile-box d-flex align-items-center gap-3">
+    <div class="avatar-circle"><i class="bi bi-person-fill"></i></div>
+    <div class="text-white overflow-hidden">
+      <div class="fw-bold text-truncate">YANTO CHIBI</div>
+      <small class="text-white-50 text-truncate d-block">yantoprasojo..</small>
+    </div>
+  </div>
+
+  <nav class="nav flex-column py-2 px-2">
+    <a class="nav-link" href="index.html"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+    <a class="nav-link" href="#"><i class="bi bi-credit-card me-2"></i>Pembayaran</a>
+
+    <a class="nav-link d-flex justify-content-between active" data-bs-toggle="collapse" href="#menuKRS" role="button">
+      <span><i class="bi bi-pencil-square me-2"></i>Kartu Rencana Studi</span>
+      <i class="bi bi-chevron-down small"></i>
+    </a>
+    <div class="collapse show" id="menuKRS">
+      <a class="nav-link sub-link" href="#">Input KRS <span class="badge bg-primary ms-1">MBKM</span></a>
+      <a class="nav-link sub-link active" href="krs.html">Input KRS <span class="badge bg-danger ms-1">Reguler</span></a>
+      <a class="nav-link sub-link" href="#">Jadwal Kuliah <span class="badge bg-danger ms-1">Reguler</span></a>
+      <a class="nav-link sub-link" href="#">Input KRS <span class="badge bg-warning text-dark ms-1">Antara</span></a>
+      <a class="nav-link sub-link" href="#">Jadwal Kuliah <span class="badge bg-warning text-dark ms-1">Antara</span></a>
+    </div>
+
+    <a class="nav-link" href="#"><i class="bi bi-list-ul me-2"></i>Kegiatan</a>
+    <a class="nav-link" href="#"><i class="bi bi-person-badge me-2"></i>Student ID Card</a>
+    <a class="nav-link" href="#"><i class="bi bi-bell me-2"></i>Notifikasi</a>
+    <a class="nav-link" href="index.html" onclick="sessionStorage.removeItem('sipintar_login')"><i class="bi bi-box-arrow-left me-2"></i>Logout</a>
+  </nav>
+</aside>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<div class="main-wrap">
+  <header class="topbar d-flex align-items-center justify-content-between px-3 px-lg-4">
+    <button class="btn btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <a href="index.html" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+      <div class="avatar-circle small-avatar"><i class="bi bi-person-fill"></i></div>
+    </div>
+  </header>
+
+  <main class="p-3 p-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="h3 fw-semibold mb-1"><i class="bi bi-pencil-square me-2 text-primary"></i>Input KRS Reguler</h2>
+        <small class="text-secondary">Gasal tahun 2026/2027 · Batas maksimal 24 SKS</small>
+      </div>
+      <span class="badge fs-6 px-3 py-2" id="statusBadge"></span>
+    </div>
+
+    <div class="row g-4">
+      <!-- MATA KULIAH DITAWARKAN -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold py-3">
+            <i class="bi bi-journal-plus me-2 text-primary"></i>Mata Kuliah Ditawarkan
+          </div>
+          <div class="table-responsive">
+            <table class="table krs-table mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Mata Kuliah</th>
+                  <th class="text-center">SKS</th>
+                  <th>Jadwal</th>
+                  <th class="text-end">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="offeredBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- KRS SAYA -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold py-3">
+            <i class="bi bi-card-checklist me-2 text-primary"></i>KRS Saya
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Total SKS</span>
+              <span class="fw-semibold" id="sksText">0 / 24</span>
+            </div>
+            <div class="sks-bar mb-4"><div id="sksBar"></div></div>
+
+            <div id="krsList" class="d-flex flex-column gap-2"></div>
+            <p class="text-secondary small mb-0 d-none" id="krsEmpty">Belum ada mata kuliah dipilih.</p>
+          </div>
+          <div class="card-footer bg-white d-flex justify-content-between align-items-center gap-2 py-3">
+            <small class="text-secondary" id="krsInfo"></small>
+            <button class="btn btn-navy" id="saveBtn"><i class="bi bi-save me-1"></i>Simpan KRS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center small text-secondary py-3 mt-3">
+      2021 - 2026 by SIPINTAR Universitas Halilintar. All rights reserved.
+    </footer>
+  </main>
+</div>
+
+<!-- ============================================================
+     LAYER 1: KONFIRMASI HAPUS (layer terpisah)
+     ============================================================ -->
+<div id="confirmLayer" class="layer-overlay" aria-hidden="true">
+  <div class="layer-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">Hapus mata kuliah?</h3>
+    <p id="confirmText"></p>
+    <div class="layer-actions">
+      <button type="button" class="btn-cancel" id="confirmCancel">Batal</button>
+      <button type="button" class="btn-danger-demo" id="confirmOk">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LAYER 2: HASIL (KRS tersimpan / dihapus / gagal) - layer terpisah
+     ============================================================ -->
+<div id="resultLayer" class="layer-overlay" aria-hidden="true">
+  <div class="layer-box is-center" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <i id="resultIcon" class="bi bi-check-circle-fill layer-icon ok"></i>
+    <h3 id="resultTitle"></h3>
+    <p id="resultText"></p>
+    <div class="layer-actions center">
+      <button type="button" class="btn-go" id="resultClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<!-- Bootstrap 5.3 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ==========================================================
+   DATA
+   ========================================================== */
+const MAX_SKS = 24;
+const STORAGE_KEY = "sipintar_krs_demo";
+
+const OFFERED = [
+  { code: "ANM101", name: "Teknologi Animasi",     sks: 3, cls: "R3A", day: "Kamis",  time: "07:30", room: "GU 401" },
+  { code: "SBD201", name: "Sistem Basis Data",     sks: 3, cls: "R3A", day: "Kamis",  time: "10:00", room: "GU 301" },
+  { code: "WEB202", name: "Desain Web",            sks: 3, cls: "R3A", day: "Kamis",  time: "13:00", room: "GU 301" },
+  { code: "MKU101", name: "Pendidikan Pancasila",  sks: 2, cls: "R3B", day: "Kamis",  time: "16:20", room: "GD 412" },
+  { code: "MOB301", name: "Mobile Programming",    sks: 3, cls: "R3E", day: "Senin",  time: "10:00", room: "GU 401" },
+  { code: "ASD201", name: "Algoritma & Struktur Data", sks: 3, cls: "R3A", day: "Selasa", time: "08:00", room: "GU 205" },
+  { code: "JRK301", name: "Jaringan Komputer",     sks: 3, cls: "R3A", day: "Rabu",   time: "09:30", room: "GU 210" },
+  { code: "AI301",  name: "Kecerdasan Buatan",     sks: 3, cls: "R3E", day: "Jumat",  time: "13:00", room: "GU 402" }
+];
+
+/* ==========================================================
+   STATE (tersimpan di browser)
+   ========================================================== */
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (s && Array.isArray(s.selected)) return s;
+  } catch (_) {}
+  return { selected: [], saved: false, savedAt: "" };
+}
+
+let state = loadState();
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+const find = code => OFFERED.find(c => c.code === code);
+const totalSks = () => state.selected.reduce((sum, code) => sum + find(code).sks, 0);
+
+/* ==========================================================
+   HELPER
+   ========================================================== */
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function toast(message, type = "success") {
+  const el = document.createElement("div");
+  el.className = `toast align-items-center text-bg-${type} border-0`;
+  el.setAttribute("role", "alert");
+  el.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body">${esc(message)}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>`;
+  $("toastContainer").appendChild(el);
+  const t = new bootstrap.Toast(el, { delay: 2500 });
+  t.show();
+  el.addEventListener("hidden.bs.toast", () => el.remove());
+}
+
+/* ==========================================================
+   LAYER
+   ========================================================== */
+function openLayer(id) {
+  const layer = $(id);
+  layer.classList.add("show");
+  layer.setAttribute("aria-hidden", "false");
+}
+
+function closeLayer(id) {
+  const layer = $(id);
+  layer.classList.remove("show");
+  layer.setAttribute("aria-hidden", "true");
+}
+
+let pendingRemove = null;
+
+function askRemove(code) {
+  const c = find(code);
+  pendingRemove = code;
+  $("confirmText").textContent = `"${c.name}" (${c.sks} SKS) akan dihapus dari KRS Anda.`;
+  openLayer("confirmLayer");
+}
+
+function showResult({ ok, title, text }) {
+  $("resultIcon").className = `bi ${ok ? "bi-check-circle-fill ok" : "bi-x-circle-fill warn"} layer-icon`;
+  $("resultTitle").textContent = title;
+  $("resultText").textContent = text;
+  openLayer("resultLayer");
+}
+
+/* ==========================================================
+   RENDER
+   ========================================================== */
+function renderOffered() {
+  $("offeredBody").innerHTML = OFFERED.map(c => {
+    const taken = state.selected.includes(c.code);
+    return `
+      <tr class="${taken ? "is-taken" : ""}">
+        <td>
+          <div class="fw-semibold">${esc(c.name)}</div>
+          <small class="text-secondary">${esc(c.code)} · Class ${esc(c.cls)}</small>
+        </td>
+        <td class="text-center">${c.sks}</td>
+        <td class="small">${esc(c.day)}, ${esc(c.time)}<br><span class="text-secondary">${esc(c.room)}</span></td>
+        <td class="text-end">
+          ${taken
+            ? `<span class="badge bg-success">Sudah diambil</span>`
+            : `<button class="btn btn-sm btn-navy" data-add="${esc(c.code)}">Ambil</button>`}
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function renderKrs() {
+  const sks = totalSks();
+  const count = state.selected.length;
+
+  $("krsList").innerHTML = state.selected.map(code => {
+    const c = find(code);
+    return `
+      <div class="krs-item p-3 d-flex justify-content-between align-items-center gap-2">
+        <div>
+          <div class="fw-semibold">${esc(c.name)}</div>
+          <small class="text-secondary">${esc(c.code)} · ${c.sks} SKS · ${esc(c.day)}, ${esc(c.time)}</small>
+        </div>
+        <button class="btn btn-sm btn-outline-danger" data-remove="${esc(c.code)}">
+          <i class="bi bi-trash"></i> Hapus
+        </button>
+      </div>`;
+  }).join("");
+
+  $("krsEmpty").classList.toggle("d-none", count > 0);
+  $("sksText").textContent = `${sks} / ${MAX_SKS}`;
+  const bar = $("sksBar");
+  bar.style.width = Math.min(100, (sks / MAX_SKS) * 100) + "%";
+  bar.classList.toggle("full", sks >= MAX_SKS);
+
+  $("saveBtn").disabled = count === 0 || state.saved;
+  $("krsInfo").textContent = count === 0 ? "" : `${count} mata kuliah`;
+
+  const badge = $("statusBadge");
+  if (state.saved) {
+    badge.className = "badge fs-6 px-3 py-2 bg-success";
+    badge.textContent = `Tersimpan · ${state.savedAt}`;
+  } else if (count > 0) {
+    badge.className = "badge fs-6 px-3 py-2 bg-warning text-dark";
+    badge.textContent = "Belum disimpan";
+  } else {
+    badge.className = "badge fs-6 px-3 py-2 bg-secondary";
+    badge.textContent = "KRS kosong";
+  }
+}
+
+function renderAll() {
+  renderOffered();
+  renderKrs();
+}
+
+/* ==========================================================
+   AKSI
+   ========================================================== */
+function addCourse(code) {
+  const c = find(code);
+  if (state.selected.includes(code)) {
+    return showResult({ ok: false, title: "Sudah Diambil", text: `${c.name} sudah ada di KRS Anda.` });
+  }
+  if (totalSks() + c.sks > MAX_SKS) {
+    return showResult({ ok: false, title: "Melebihi Batas SKS",
+      text: `Menambahkan ${c.name} (${c.sks} SKS) melebihi batas ${MAX_SKS} SKS.` });
+  }
+  const clash = state.selected.map(find).find(x => x.day === c.day && x.time === c.time);
+  if (clash) {
+    return showResult({ ok: false, title: "Jadwal Bentrok",
+      text: `${c.name} bentrok dengan ${clash.name} pada ${c.day}, ${c.time}.` });
+  }
+
+  state.selected.push(code);
+  state.saved = false;
+  persist();
+  renderAll();
+  toast(`${c.name} ditambahkan ke KRS.`);
+}
+
+function confirmRemove() {
+  const code = pendingRemove;
+  closeLayer("confirmLayer");
+  pendingRemove = null;
+  if (!code) return;
+
+  const c = find(code);
+  state.selected = state.selected.filter(x => x !== code);
+  state.saved = false;
+  persist();
+  renderAll();
+  showResult({ ok: true, title: "KRS Berhasil Dihapus",
+    text: `${c.name} (${c.sks} SKS) telah dihapus dari KRS Anda. Jangan lupa menyimpan KRS.` });
+}
+
+function saveKrs() {
+  if (state.selected.length === 0 || state.saved) return;
+  state.saved = true;
+  state.savedAt = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+  persist();
+  renderAll();
+  showResult({ ok: true, title: "KRS Berhasil Disimpan",
+    text: `${state.selected.length} mata kuliah dengan total ${totalSks()} SKS telah disimpan.` });
+}
+
+/* ==========================================================
+   EVENT
+   ========================================================== */
+$("offeredBody").addEventListener("click", e => {
+  const btn = e.target.closest("[data-add]");
+  if (btn) addCourse(btn.dataset.add);
+});
+
+$("krsList").addEventListener("click", e => {
+  const btn = e.target.closest("[data-remove]");
+  if (btn) askRemove(btn.dataset.remove);
+});
+
+$("saveBtn").addEventListener("click", saveKrs);
+
+$("confirmOk").addEventListener("click", confirmRemove);
+$("confirmCancel").addEventListener("click", () => {
+  pendingRemove = null;
+  closeLayer("confirmLayer");
+});
+$("resultClose").addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+
+// Klik area gelap di luar kotak menutup layer
+["confirmLayer", "resultLayer"].forEach(id => {
+  $(id).addEventListener("click", e => {
+    if (e.target === $(id)) {
+      if (id === "confirmLayer") { pendingRemove = null; }
+      closeLayer(id);
+    }
+  });
+});
+
+// Esc menutup layer yang sedang terbuka
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("resultLayer").classList.contains("show")) closeLayer("resultLayer");
+  else if ($("confirmLayer").classList.contains("show")) { pendingRemove = null; closeLayer("confirmLayer"); }
+});
+
+$("sidebarToggle").addEventListener("click", () => $("sidebar").classList.toggle("show"));
+
+renderAll();
+</script>
+</body>
+</html>
